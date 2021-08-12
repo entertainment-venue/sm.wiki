@@ -27,6 +27,6 @@ shard manager本身该怎么构建，不同server之间怎么协作完成对几�
 
 app和负责机器的对应关系，提供api对接管理平台，如果预先对app应用场景的shard规模和单shard的cpu/mem/io等指标能有预估，那么在api这块直接对接策略做初次计算，计算结果写入etcd，更简单的处理方法是根据app和机器数量做整体平均分布的方法，然后走上面提到的shard上报load -> shard move的方法自动调整到合理，规模大了之后，采用预估/预计算。
 
-采用上述2的方案，在watch load场景下，存在丢event的问题
+采用上述2的方案，在watch load场景下，存在丢event的问题（逻辑处理失败，倒是该触发shard move，但没触发），丢掉大部分业务场景下问题不大，load上报本身就是有延迟，shard manager等待下次load上报并处理（如果还是处理失败，那么就是shard manager有问题，可以报警出来），如果遇到很严重的一个事件导致短短秒级就导致shard故障，这种就走heartbeat监听，把该shard移动到别的server，如果因为这个shard未统计的load峰值导致雪崩，那就最多挂两个shard（一个shard不能move多余1次，在1天之内，可以有这种阈值设定）。
 
 未完待续...
