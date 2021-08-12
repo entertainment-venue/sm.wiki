@@ -14,7 +14,15 @@ shard移动是核心能力，触发shard移动的来源可能有两个：
 1. api，管理平台直接做的调整，允许人工干预
 2. core，核心决策引擎根据收集上来的load数据，在application维度计算出来shard和server的对应关系。这里的server指的是container，目前CNCF基本是标配，且能够简化我们的shard计算策略，如果是各种服务混部的场景，互相干扰，不能在application维度作出最好的决策。
 
-因为shard manager部署在一套集群上，上面提到计算在fb内部设计上百个application，计算发生在app维度，触发计算的点有几个：
+shard manager部署在一套集群上，上面提到计算在fb内部设计上百个application，计算发生在app维度，触发计算的点有几个：
 1. server错误，例如：server机器挂了、网络不通，这些场景的先发现象就是heartbeat失败，报警出来，让op在管理平台作shard移动的决策。原因是，虽然网路不通但是很有可能还在工作，存在极端场景，shard本身的运转正常，只是与shard manager、etcd之间不能沟通，那么我们修复这个网络问题即可，不需要做shard移动，可能也不能通过shard manager做这个移动，只能停掉该container（走一下缩容和扩容的操作，也可以无差别做这个操作，杀错总比放过强）。
 2. shard scale
-3. shard和server的阈值监控是计算的关键来源，如果无差别计算所有，无效计算很多
+3. shard和server的阈值监控是计算的关键来源，如果无差别周期计算所有，无效计算很多
+
+shard manager本身该怎么构建，不同server之间怎么协作完成对几百个sharded application（一个公司，即便fb这种规模的公司也就是这个量级，非常规web application的应用在一个公司中大多处于基础服务层次，机器数量可能多，但应用类型会比较少）。
+
+基于上面的假设，shard manager可以呈现下面几个形态：
+1. 单台机器竞争leader，启动时拿出所有机器节点当前的load进行计算，查看是否存在需要触发shard move的问题点；同时也需要watch load上报的etcd路径，运行时增量的处理实践。注意根据shard的拆分方式不同，监控维度需要定在shard的粒度，那么可能有千万级别的上报点（fb规模），这块单点成为瓶颈的风险非常大，这种规模，etcd存储的瓶颈（容量、读、写）都可能有问题。
+2. 多台机器在分配app的场景下，构建sharded application，走数量分布平均 -> 资源使用平均的过程，单server承载不了单app的场景和算法相关，暂时不考虑，看fb大概单app 10w+节点，问题不大。
+
+app和负责机器的对应关系，提供api对接管理平台，如果预先对app应用场景的shard规模和单shard的cpu/mem/io等指标能有预估，那么在api这块直接对接策略做初次计算，计算结果写入etcd，更简单的处理方法是根据app和机器数量做整体平均分布的方法，然后走上面提到的shard上报load -> shard move的方法自动调整到合理，规模大了之后，采用预估/预计算；
