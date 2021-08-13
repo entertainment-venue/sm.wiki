@@ -37,3 +37,10 @@ app和负责机器的对应关系，提供api对接管理平台，如果预先�
 2. 改变业务形态，把峰值利用随机、固定间隔这种策略削到阈值之下
 
 只有处理完单app的shard move事件，才能处理进行下一个load异常事件的监测 + 计算 + 执行。和db中的snapshot类似，计算出来的计划一定是以当前app集群当前负载状态和shard分布为准。
+
+shard和container的关系怎么建立？
+
+在shard manager的集群上，有leader，leader负责管理sm自己的shard(app)和container的对应关系，上面聊过shard是通过admin api录入到sm，sm启动后会构建一次分配方案，如果已经有分配方案，且能和heartbeat中存活的container对上，那么就用现成的，进入监听load的状态。
+
+分片会形成树状结构，在sm里面没有leader是做不到容错的，这里是单点问题。
+
