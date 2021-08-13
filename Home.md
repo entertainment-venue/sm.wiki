@@ -1,4 +1,3 @@
-# 原因
 通过提取shard和server维度的load数据，让shard在server上的分布更合理。
 
 最早遇到这个问题是在调研mm2时，mm2作者基于kafka的group membership做到topic-partition-group粒度的任务在全集群等数量分配。感觉这个理念可以应用到我们内部系统上，所以做了[LRMF](https://github.com/entertainment-venue/LRMF)，试图把rebalance和任务分配的机制抽离到sdk中，让分配规则能够自定义。
