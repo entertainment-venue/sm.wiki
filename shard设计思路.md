@@ -1,0 +1,7 @@
+这里说的shard是管理业务app中shard分布的goroutine，这个goroutine的职责和borderland系统的leader相似
+* 监控业务app的所有shard是否分配给状态健康的container
+* 监控业务app的shard load是否超出阈值，超出走shard move流程
+* 监控业务container(service背后的ip端口) load是否超出阈值
+* 定期发送heartbeat给etcd，上报自己的load，防止leader认定shard/container死掉，做shard move
+
+这个goroutine不需要竞选，做到上面的第4点，就能长期存活，即便不干其它活
