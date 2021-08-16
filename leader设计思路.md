@@ -1,0 +1,5 @@
+整个borderland集群只有一个通过竞争得到的leader，负责开始点的shard拆分，各container的存活监控。
+
+leader发现没有shard的分配信息，需要做下分配，这种场景下采用数量均衡即可（或者 admin场景下直接手动构建映射关系，目前没有该试用场景）。这块引入另一个问题：映射关系在etcd中怎么存储，能够适应我们的shard管理？
+1. shard预先拆分好，存储在某个etcd节点下面，shard本身的信息：id(通过service的md5得到 -> 同一个app不能被分配多遍)、app的service名称(服务发现，绑定公司级别的服务名，一般都可以通过配置中心获取app相关的信息，但不同公司不一样)
+2. container作为属性设置到shard中，暂时没有需要单独提取某个container的所有shard的场景
