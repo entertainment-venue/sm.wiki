@@ -7,6 +7,9 @@
 翻facebook的技术[blog](https://engineering.fb.com/)偶然看到对于[shard manager](https://engineering.fb.com/2020/08/24/production-engineering/scaling-services-with-shard-manager/)的描述，facebook通过9年的时间抽离独立的分片服务，迁移上百个业务场景到该服务，涉及到的container机器节点有10w+。基本能够确认这个想法的可实现性。
 
 # 设计
+
+![实现原理](https://github.com/entertainment-venue/borderland/raw/main/Documentation/principle.png)
+
 fb的在blog的描述是梗概，但思路和系统需要支持的能力阐述的比较清晰，我们需要做的就是在更细粒度上做技术决策，当前这篇文章作为整理决策思路的地方，可能会比较随意的记录思考过程。
 
 shard移动是核心能力，触发shard移动的来源可能有两个：
