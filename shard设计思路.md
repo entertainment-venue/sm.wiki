@@ -5,3 +5,5 @@
 * 定期发送heartbeat给etcd，上报自己的load，防止leader认定shard/container死掉，做shard move
 
 这个goroutine不需要竞选，做到上面的第4点，就能长期存活，即便不干其它活
+
+当app接入时，我们需要考虑为了方便接入能为app抽象什么能力。
