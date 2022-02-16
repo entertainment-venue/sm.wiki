@@ -8,3 +8,5 @@
 * 软删除spec节点，leader需要周期检查软删除的spec对应的shard是否已经被清理掉，如果没有shard，就可以清理掉spec节点。shard节点由rebalance worker负责干掉。
 
 最终选择上面第三个方案。
+
+这事还没完，最后在sm的shard中增加属性标记这个shard负责的service要被清理掉，在rebalance worker中处理这个清理逻辑，写到半道，发现接入方的shard心跳出现部分存活，这种就需要不断等，在实际公司中一般这类service，直接服务干掉即可。不需要像gfs论文中描述的那样，一定做到数据清理。最后的结论就是，停掉worker，清理etcd数据，完事。
