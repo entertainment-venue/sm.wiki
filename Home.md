@@ -8,7 +8,9 @@
 
 # 设计
 
+client端:  
 ![client实现原理](https://github.com/entertainment-venue/borderland/raw/main/doc/client.png)
+server端:  
 ![server实现原理](https://github.com/entertainment-venue/borderland/raw/main/doc/server.png)
 
 fb的在blog的描述是梗概，但思路和系统需要支持的能力阐述的比较清晰，我们需要做的就是在更细粒度上做技术决策，当前这篇文章作为整理决策思路的地方，可能会比较随意的记录思考过程。
