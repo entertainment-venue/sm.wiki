@@ -8,4 +8,5 @@
 server周期rb的goroutine中，当发现不需要shard move的时候，就针对当前guardlease做续约动作。server端的guard不做etcd节点的过期处理，防止逻辑改造过大，对线上服务稳定性造成影响。
 # 参考
 [leases论文](https://web.stanford.edu/class/cs240/readings/89-leases.pdf)
+
 [leases论文讲解](https://www.bilibili.com/video/BV1ef4y187yy/)
