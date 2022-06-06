@@ -5,5 +5,5 @@
 # 方案
 `sync`逻辑及时清除掉带有过期lease的shard，和cache一样，尽量及时做出反馈，在op保证服务器时钟在秒级别同步的情况，client端提前2s过期，防止server时钟慢的场景下，出现不一致，注意lease的一致性保证建立在时钟尽量一致的情况下。
 
-server周期rb的goroutine中，当发现不需要shard move的时候，就针对当前guardlease做续约动作。
+server周期rb的goroutine中，当发现不需要shard move的时候，就针对当前guardlease做续约动作。server端的guard不做etcd节点的过期处理，防止逻辑改造过大，对线上服务稳定性造成影响。
 
