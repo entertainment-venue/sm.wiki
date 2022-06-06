@@ -16,7 +16,15 @@ server周期rb的goroutine中，当发现不需要shard move的时候，就针�
 * 减少false sharing的开销，和3点一样，更快的感知，让client不在hold lease，服务端需要改cache，就需要问更多的client
 * 减少server端的lease存储开销，lease是客户端主动申请的，server分配，这种场景，client结合使用频率和lease过期时间去新申请lease，短lease能够更加快速的帮助server回收空间
 
-上面的第一点，是选择短lease的核心原因，尽快的服务恢复很重要
+上面的第一点，是选择短lease的核心原因，尽快的服务恢复很重要。
+
+开发中发现slicer中描述的lease操作过程涉及的时间段比想象中复杂。举个例子：
+* bridge申请，30s
+* 等待old guard迁移到bridge上，并放弃特定shard，为了避免因为client和etcd网络问题导致client感知不到bridge，等待下发给client的lease超时时间，目前设定是10s；但是不能比bridge有效期长，否则shard全部会停下来，其实这里的另一层一次是给server rb阶段的程序执行一段delays，程序应该尽可能保证进入下一阶段
+* 颁发新的guard lease，15s
+* 给app一个反应时间，5s，处理guard lease新增事件，让app进入到新的guard lease阶段，否则下发到boltdb中的shard带的新的lease，sync也同步不下去会有大量报错，不影响正确性
+* server下发shard，同过http并发请求，网络延时不确定，但是两次rb是顺序的关系，不能异步处理
+
 # 参考
 [leases论文](https://web.stanford.edu/class/cs240/readings/89-leases.pdf)
 
