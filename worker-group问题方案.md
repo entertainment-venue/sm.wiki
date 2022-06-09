@@ -14,4 +14,6 @@
 
 按照上面的描述，当前的sm是能够支持的，每个任务下建立多个分片，在可用worker上load balance就行。其实上面还有一个点，就是单个任务队列可以多个worker处理。这里面的多个的范围是1 - 机器数量，是不同任务可以根据需要对worker资源进行划分的，这就要求worker需要把自己属于哪个group，能处理哪些任务提供给sm(etcd heartbeat)。这里面暴露出另一个问题，不同worker的配置在这种情况下需要不一样，那怎么便利的更改worker的配置呢？如果能够区分worker更改配置，那么sm在这里的作用除了异常情况下的load转移，还有啥用？
 
-上述的场景和kafka的consumergroup和topic模式很相近
+上述的场景和kafka的consumergroup和topic模式很相近，但分析到worker自身配置要统一这个要求的时候，就不行了，所以管理worker group和特定任务下shards的对应关系就转移到worker端，大部分worker端其实没有这部分能力，还是需要基础组件帮忙抽象。
+
+然后，我们在看下另一个方案：
