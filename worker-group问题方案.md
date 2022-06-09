@@ -16,4 +16,4 @@
 
 上述的场景和kafka的consumergroup和topic模式很相近，但分析到worker自身配置要统一这个要求的时候，就不行了，所以管理worker group和特定任务下shards的对应关系就转移到worker端，大部分worker端其实没有这部分能力，还是需要基础组件帮忙抽象。
 
-然后，我们在看下另一个方案：
+然后，我们在看下另一个方案：worker的机器资源提前注册到sm中，挂在service路径下面，例如：foo.bar/workerpool/workergroup/ip1:port，shard的group属性，增加workerpool.workergroup的定义，在rb检测的时候通过workerpool.workergroup对分片分组，在workerpool.workergroup和heartbeat上提供的机器资源做交集，最后进行分组的rb校验。
