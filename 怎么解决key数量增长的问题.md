@@ -10,4 +10,4 @@ https://docs.pingcap.com/zh/tidb/dev/partitioned-table
 
 https://redis.io/docs/reference/cluster-spec/
 
-# 
+redis也有分片的概念，每个分片是存储数据的单元，但是redis没有region的概念，而是提供固定数量的slot（1 - 16384），内置hash算法将key映射到特定的整数，这些slot被预先分配在不同的redis分片上，达到load banance的目的。可以和tidb中的做个映射，region相当于slot，区别在于region的实体是数据文件，slot只是代表能够映射到这个数字的key都存在于当前的redis分片上。redis cluster也会通过slot的迁移，做负载均衡，也会给每个master分片做replica来分摊读容量。
