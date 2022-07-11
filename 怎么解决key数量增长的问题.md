@@ -19,3 +19,7 @@ https://pingcap.com/zh/blog/pd-scheduler
 https://pingcap.com/zh/blog/lease-read
 
 https://pingcap.com/zh/blog/optimizing-raft-in-tikv
+
+https://zhuanlan.zhihu.com/p/25574778
+
+https://docs.pingcap.com/zh/tidb/dev/high-concurrency-best-practices
