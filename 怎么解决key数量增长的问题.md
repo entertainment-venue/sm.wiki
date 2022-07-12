@@ -23,3 +23,6 @@ https://pingcap.com/zh/blog/optimizing-raft-in-tikv
 https://zhuanlan.zhihu.com/p/25574778
 
 https://docs.pingcap.com/zh/tidb/dev/high-concurrency-best-practices
+
+https://pingcap.com/zh/blog/tidb-internal-3
+
