@@ -36,3 +36,10 @@ PD在存储场景下的挑战肯定更多，映射到SM，我这边现阶段，�
 1. 单机磁盘存储所有数据分布信息
 2. 通过类raft算法，同步数据到多数节点，做容错机制
 3. 内存内部存储磁盘数据映射，通过数据结构的变化，提供高并发的API给外部系统
+
+所以，上面的挑战是在受限的架构下要处理的，PD的blog中有以下的描述：
+> 切换 PD Leader 的速度慢
+
+> PD 需要将 Region Meta 信息持久化在 etcd 上，以保证切换 PD Leader 节点后 PD 能快速继续提供 Region 路由服务。随着 Region 数量的增加，etcd 出现性能问题，使得 PD 在切换 Leader 时从 etcd 获取 Region Meta 信息的速度较慢。在百万 Region 量级时，从 etcd 获取信息的时间可能需要十几秒甚至几十秒。
+
+> 因此从 v3.0 版本起，PD 默认开启配置项 use-region-storage，将 Region Meta 信息存在本地的 LevelDB 中，并通过其他机制同步 PD 节点间的信息。
