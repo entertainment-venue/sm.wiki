@@ -26,3 +26,12 @@ https://docs.pingcap.com/zh/tidb/dev/high-concurrency-best-practices
 
 https://pingcap.com/zh/blog/tidb-internal-3
 
+https://docs.pingcap.com/zh/tidb/dev/massive-regions-best-practices
+
+PD是唯一我知道的go写的元数据开源存储项目，所以看了一些技术文章，都列在上面了。支撑100w+的分片在PD场景有两个挑战：
+1. region leader粒度的heartbeat
+2. 巨量region的存储，这块会影响到leader切换的速度
+PD在存储场景下的挑战肯定更多，映射到SM，我这边现阶段，主要关注就是上面两个问题的处理方案。所以，开始撸PD在存储这块的代码，针对2，我们可以也看看GFS论文中提到单master节点可以做到以下几点：
+1. 单机磁盘存储所有数据分布信息
+2. 通过类raft算法，同步数据到多数节点，做容错机制
+3. 内存内部存储磁盘数据映射，通过数据结构的变化，提供高并发的API给外部系统
