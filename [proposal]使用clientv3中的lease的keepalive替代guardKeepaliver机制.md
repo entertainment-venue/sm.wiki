@@ -4,4 +4,16 @@
 初衷是想要尽量利用etcd的client中现存的方法，可以看下：https://github.com/etcd-io/etcd/blob/main/client/v3/lease.go
 
 这里说下当前机制：
-1. 每个分片应用都有一个goroutine负责，这个goroutine会不断给自己的guard lease续约，shardkeeper通过watch处理续约的event
+1. 每个分片应用都有一个goroutine负责，这个goroutine会不断给自己的guard lease续约，shardkeeper通过watch处理续约的event，不及时续约或者处理续约event会导致shard被drop掉。
+2. 目前没有使用etcd内部的lease keepalive机制，所以在etcd内部这个lease在timeout之后都是过期的，SM只是利用grant生成一个id，给这个id在value中添上expire，全部在应用内部做的expire验证机制。
+
+在哪个环节能够相比当前更多的使用lease内部封装的方法，就是标题中说的keepalive，如果完全使用etcd的lease，方案的变化是什么样的？
+* bridge是一次性的，不需要keepalive
+* guard需要维持尽可能长的时间，直到下次资源变更或者网络问题，grand guard lease之后，立即针对guard lease做KeepAlive，也需要能够主动停下来，server端可以直接使用该etcd内部方法
+* guard场景下，shardkeeper需要通过特定通道拿到最新的guard lease，这块可以利用现存的etcd key。拿到guard lease，需要将当前service的所有shard的存活与这个lease绑定在一起，可以以进程为单位，在etcd中新增一个与lease挂钩的key，然后watch这个key的delete event。这个key和heartbeat是不同的key。
+
+我们把分析细化一下，上面的方案和现存方案对比，是否有优势？
+* 当前方案，server端有应用数量个goroutine在针对etcd中的key做周期刷新，这些刷新通过watch不断同步给shardkeeper，shardkeeper不断的更新本地boltdb中的lease的expire时间
+* 上面的方案，lease产生后，server端也同样有应用数量个goroutine在KeepAlive，这些刷新不需要同步给shardkeeper，shardkeeper拿到最新的guard lease之后，在etcd中建立key与当前service相关，直到lease过期（server不能续约）才会触发一次watch事件，导致当前boltdb中的shard都过期掉，等待下次rb
+
+从机制上是减轻etcd日常负载的。
