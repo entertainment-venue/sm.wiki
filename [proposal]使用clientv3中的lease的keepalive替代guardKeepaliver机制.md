@@ -21,3 +21,5 @@
 但是在真的实现过程中，其实也会发现一些小的细节需要斟酌。
 
 shardkeeper端收到guard lease后，要在lease节点下创建session节点，在lease过期（server主动rb或者网络问题）的时候，shardkeeper能够通过这个通道感知到变更，放弃掉与当前lease关联的shard。注意触发drop的时机，是通过watch，watch到后session节点的delete event后，需要和sync goroutine协作去drop shard（异步机制），不能直接与app的drop逻辑挂钩，直接更新boltdb，干掉所有和过期lease相关的shard即可。
+
+不依赖guard过期时间的场景，相当于完全依赖slicer论文中提到的bridge和guard lease二阶段rb，这里面在STW的情况下是不能保证shard互斥提供服务的。
