@@ -17,3 +17,7 @@
 * 上面的方案，lease产生后，server端也同样有应用数量个goroutine在KeepAlive，这些刷新不需要同步给shardkeeper，shardkeeper拿到最新的guard lease之后，在etcd中建立key与当前service相关，直到lease过期（server不能续约）才会触发一次watch事件，导致当前boltdb中的shard都过期掉，等待下次rb
 
 从机制上是减轻etcd日常负载的。
+
+但是在真的实现过程中，其实也会发现一些小的细节需要斟酌。
+
+shardkeeper端收到guard lease后，要在lease节点下创建session节点，在lease过期（server主动rb或者网络问题）的时候，shardkeeper能够通过这个通道感知到变更，放弃掉与当前lease关联的shard。注意触发drop的时机，是通过watch，watch到后session节点的delete event后，需要和sync goroutine协作去drop shard（异步机制），不能直接与app的drop逻辑挂钩。
