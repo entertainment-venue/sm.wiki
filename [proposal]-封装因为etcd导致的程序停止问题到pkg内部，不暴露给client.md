@@ -1,0 +1,1 @@
+参考a philosophy of software design的10.6
