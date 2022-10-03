@@ -1,1 +1,1 @@
-参考a philosophy of software design的10.6
+参考a philosophy of software design的10.6，如果让和etcd对接的错误，开放给接入方，那么会影响到client和smserver两个点。
