@@ -1,3 +1,9 @@
 重读：https://engineering.fb.com/2020/08/24/production-engineering/scaling-services-with-shard-manager/ ，找一些可能实现的点子，发现下面这段话：
 
 _Applications adopting this sharding approach often need certain shard management capabilities in order to operate reliably at scale. The most basic one is the ability to failover. In the event of a hardware or software failure, the system can divert client traffic away from failed servers and may even need to rebuild impacted replicas on healthy servers. In large data centers, there is always planned downtime for servers to perform hardware or software maintenance. The shard management system needs to ensure that each shard has enough healthy replicas by proactively moving replicas away from servers to be taken down if deemed necessary._
+
+_Additionally, the possibly uneven and ever-changing shard load requires load balancing, meaning the set of shards each server hosts must be dynamically adjusted to achieve uniform resource utilization and improve overall resource efficiency and service reliability. Finally, the fluctuation of client traffic requires shard-scaling, where the system dynamically adjusts replication factor on a per-shard basis to ensure its average per-replica load stays optimal._
+
+上面的话有个点：
+* failover，把流量从失败的分片划拨到健康的分片replica上。失败的判断是有依据的（etcd session维持失败，与etcd之间的不通，其他外部client访问的失败，需要下游client端做处理）。干扰流量这个需要把特定shard所在机器做变更，在client中开发特定的路由相关逻辑。
+* 
