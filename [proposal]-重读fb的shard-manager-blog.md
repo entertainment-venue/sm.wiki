@@ -7,3 +7,8 @@ _Additionally, the possibly uneven and ever-changing shard load requires load ba
 上面的话有个点：
 * failover，把流量从失败的分片划拨到健康的分片replica上。失败的判断是有依据的（etcd session维持失败，与etcd之间的不通，其他外部client访问的失败，需要下游client端做处理）。干扰流量这个需要把特定shard所在机器做变更，在client中开发特定的路由相关逻辑。
 * load balancing，解决shard自身的负载（增加replica or 拆分shard），解决shard给单机带来的负载
+
+_On top of the above primitives, Shard Manager constructs a high-level shard move protocol, illustrated below. Shard Manager decides to move a shard from server A, which is highly loaded, to the more lightly loaded server B to balance load. First, Shard Manager makes a drop_shard call to server A and waits for it to succeed. Second, it makes an add_shard call to server B. This protocol provides an at-most-one-primary guarantee._
+
+上面的话有个点：
+* 允许分片应用的分片有状态转移过程，目前sm的设计中只有成功失败，并且要求这个过程快速完成，才能不影响本次rb的质量。这样会限制想要使用分片能力的应用的类型，是这个值得考量的点。
