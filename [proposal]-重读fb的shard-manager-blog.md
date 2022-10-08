@@ -26,3 +26,5 @@ _Applications link the Shard Manager library, which provides server membership a
 
 上面有个点：
 * sm可以管理更多的etcd集群，在client和etcd集群之间进行划分，在client接入数量上实现可扩展，不用重新部署一套sm的情况下。
+
+再读一遍的感受是：感觉很多blog中蜻蜓点水的点都比较难实现，但在实际应用中又比较重要，犯愁。。。继续补充更多能力进来，同时简化接入成本。
