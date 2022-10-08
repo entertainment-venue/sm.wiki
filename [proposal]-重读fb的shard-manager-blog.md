@@ -6,4 +6,4 @@ _Additionally, the possibly uneven and ever-changing shard load requires load ba
 
 上面的话有个点：
 * failover，把流量从失败的分片划拨到健康的分片replica上。失败的判断是有依据的（etcd session维持失败，与etcd之间的不通，其他外部client访问的失败，需要下游client端做处理）。干扰流量这个需要把特定shard所在机器做变更，在client中开发特定的路由相关逻辑。
-* 
+* load balancing，解决shard自身的负载（增加replica or 拆分shard），解决shard给单机带来的负载
