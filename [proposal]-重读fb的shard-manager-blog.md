@@ -21,3 +21,8 @@ _Shard Manager supports spreading shard replicas across configurable fault domai
 
 上面的话有个点：
 * 错误域是个新概念，最近看到kafka双机房方案的时候，了解到单机/单机房容灾就是所谓的fault domains，这块也是一个值得花费精力和生产对其的技术点（tidb中也有类似的zone的概念），主要是允许单shard能够replica到多个域，灾难发生的时候，能够有优先级的进行降级。
+
+_Applications link the Shard Manager library, which provides server membership and liveness check transparency via connection to ZooKeeper. Applications implement the shard state transition interface and are instructed by Shard Manager Scheduler for state transitions. Applications can measure and expose dynamic load information, which is collected by Shard Manager Scheduler._
+
+上面有个点：
+* sm可以管理更多的etcd集群，在client和etcd集群之间进行划分，在client接入数量上实现可扩展，不用重新部署一套sm的情况下。
