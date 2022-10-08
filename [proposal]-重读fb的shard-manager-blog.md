@@ -12,3 +12,12 @@ _On top of the above primitives, Shard Manager constructs a high-level shard mov
 
 上面的话有个点：
 * 允许分片应用的分片有状态转移过程，目前sm的设计中只有成功失败，并且要求这个过程快速完成，才能不影响本次rb的质量。这样会限制想要使用分片能力的应用的类型，是这个值得考量的点。
+_On top of the above primitives, Shard Manager constructs a high-level shard move protocol, illustrated below. Shard Manager decides to move a shard from server A, which is highly loaded, to the more lightly loaded server B to balance load. First, Shard Manager makes a drop_shard call to server A and waits for it to succeed. Second, it makes an add_shard call to server B. This protocol provides an at-most-one-primary guarantee._
+
+上面的话有个点：
+* 允许分片应用的分片有状态转移过程，目前sm的设计中只有成功失败，并且要求这个过程快速完成，才能不影响本次rb的质量。这样会限制想要使用分片能力的应用的类型，是这个值得考量的点。
+
+_Shard Manager supports spreading shard replicas across configurable fault domains, for instance, data center buildings for regional applications and regions for global applications._
+
+上面的话有个点：
+* 错误域是个新概念，最近看到kafka双机房方案的时候，了解到单机/单机房容灾就是所谓的fault domains，这块也是一个值得花费精力和生产对其的技术点（tidb中也有类似的zone的概念），主要是允许单shard能够replica到多个域，灾难发生的时候，能够有优先级的进行降级。
