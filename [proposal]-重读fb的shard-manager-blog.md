@@ -1,0 +1,3 @@
+重读：https://engineering.fb.com/2020/08/24/production-engineering/scaling-services-with-shard-manager/ ，找一些可能实现的点子，发现下面这段话：
+
+_Applications adopting this sharding approach often need certain shard management capabilities in order to operate reliably at scale. The most basic one is the ability to failover. In the event of a hardware or software failure, the system can divert client traffic away from failed servers and may even need to rebuild impacted replicas on healthy servers. In large data centers, there is always planned downtime for servers to perform hardware or software maintenance. The shard management system needs to ensure that each shard has enough healthy replicas by proactively moving replicas away from servers to be taken down if deemed necessary._
