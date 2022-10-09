@@ -12,6 +12,7 @@ _On top of the above primitives, Shard Manager constructs a high-level shard mov
 
 上面的话有个点：
 * 允许分片应用的分片有状态转移过程，目前sm的设计中只有成功失败，并且要求这个过程快速完成，才能不影响本次rb的质量。这样会限制想要使用分片能力的应用的类型，是这个值得考量的点。
+
 _On top of the above primitives, Shard Manager constructs a high-level shard move protocol, illustrated below. Shard Manager decides to move a shard from server A, which is highly loaded, to the more lightly loaded server B to balance load. First, Shard Manager makes a drop_shard call to server A and waits for it to succeed. Second, it makes an add_shard call to server B. This protocol provides an at-most-one-primary guarantee._
 
 上面的话有个点：
